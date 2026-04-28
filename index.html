@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taniti Island — Discover Paradise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --deep-ocean: #0B3D5B;
+  --ocean: #1A6B8A;
+  --shallow: #2E9EBF;
+  --lagoon: #5CC8D9;
+  --sand-light: #F5ECD7;
+  --sand: #E8D9B5;
+  --sand-warm: #D4B978;
+  --palm: #2D6B3F;
+  --palm-light: #4A9E5E;
+  --coral: #E8734A;
+  --coral-soft: #F09E7A;
+  --sunset: #E85D3A;
+  --lava: #C94430;
+  --white: #FDFBF7;
+  --text-dark: #1A2A32;
+  --text-mid: #3D5A68;
+  --text-light: #7A9AA8;
+  --overlay: rgba(11, 61, 91, 0.7);
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Outfit', sans-serif;
+
+  --nav-height: 72px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-dark);
+  background: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Navigation */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-height);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+  transition: background 0.4s, box-shadow 0.4s, backdrop-filter 0.4s;
+}
+
+.nav.scrolled {
+  background: rgba(253, 251, 247, 0.92);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+}
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: color 0.4s;
+  text-decoration: none;
+}
+.nav.scrolled .nav-logo { color: var(--deep-ocean); }
+
+.nav-links {
+  display: flex; gap: 2rem; list-style: none; align-items: center;
+}
+
+.nav-links a {
+  font-size: 0.85rem; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; text-decoration: none;
+  color: rgba(255,255,255,0.85);
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -4px; left: 0;
+  width: 0; height: 2px; background: var(--coral);
+  transition: width 0.3s var(--ease-out);
+}
+.nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+.nav.scrolled .nav-links a { color: var(--text-mid); }
+.nav.scrolled .nav-links a:hover, .nav.scrolled .nav-links a.active { color: var(--deep-ocean); }
+.nav-links a:hover { color: var(--white); }
+
+.nav-burger {
+  display: none; flex-direction: column; gap: 5px;
+  cursor: pointer; background: none; border: none; padding: 4px;
+}
+.nav-burger span {
+  width: 24px; height: 2px; background: var(--white);
+  transition: transform 0.3s, opacity 0.3s, background 0.4s;
+}
+.nav.scrolled .nav-burger span { background: var(--deep-ocean); }
+.nav-burger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.nav-burger.open span:nth-child(2) { opacity: 0; }
+.nav-burger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+/* Mobile menu */
+.mobile-menu {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--deep-ocean);
+  z-index: 999;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2rem;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s;
+}
+.mobile-menu.open { opacity: 1; pointer-events: all; }
+.mobile-menu a {
+  font-family: var(--font-display);
+  font-size: 2rem; color: var(--white);
+  text-decoration: none; font-weight: 400;
+  opacity: 0; transform: translateY(20px);
+  transition: opacity 0.4s, transform 0.4s;
+}
+.mobile-menu.open a {
+  opacity: 1; transform: translateY(0);
+}
+.mobile-menu.open a:nth-child(1) { transition-delay: 0.1s; }
+.mobile-menu.open a:nth-child(2) { transition-delay: 0.15s; }
+.mobile-menu.open a:nth-child(3) { transition-delay: 0.2s; }
+.mobile-menu.open a:nth-child(4) { transition-delay: 0.25s; }
+.mobile-menu.open a:nth-child(5) { transition-delay: 0.3s; }
+.mobile-menu.open a:nth-child(6) { transition-delay: 0.35s; }
+
+/* Page System */
+.page {
+  display: none; min-height: 100vh;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+}
+.page.active { display: block; }
+.page.visible { opacity: 1; transform: translateY(0); }
+
+/* Hero */
+.hero {
+  position: relative; height: 100vh; min-height: 600px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(135deg,
+      var(--deep-ocean) 0%,
+      var(--ocean) 25%,
+      var(--shallow) 50%,
+      var(--lagoon) 70%,
+      var(--sand-warm) 90%,
+      var(--coral-soft) 100%
+    );
+}
+.hero-bg::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 80%, rgba(46, 158, 191, 0.4) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(232, 115, 74, 0.2) 0%, transparent 50%),
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(11, 61, 91, 0.5) 0%, transparent 70%);
+}
+.hero-bg::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 200px;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 1440 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,120 C240,180 480,60 720,120 C960,180 1200,60 1440,120 L1440,200 L0,200 Z' fill='%23FDFBF7'/%3E%3C/svg%3E") no-repeat bottom;
+  background-size: cover;
+}
+
+/* floating shapes */
+.hero-shape {
+  position: absolute; border-radius: 50%; opacity: 0.08;
+  animation: float 8s ease-in-out infinite;
+}
+.hero-shape:nth-child(2) { width: 300px; height: 300px; top: 10%; left: 5%; background: var(--sand-warm); animation-delay: -2s; }
+.hero-shape:nth-child(3) { width: 200px; height: 200px; top: 60%; right: 10%; background: var(--coral); animation-delay: -4s; animation-duration: 10s; }
+.hero-shape:nth-child(4) { width: 150px; height: 150px; top: 30%; right: 30%; background: var(--palm-light); animation-delay: -6s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(5deg); }
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  text-align: center; color: var(--white);
+  padding: 0 1.5rem;
+  max-width: 800px;
+}
+.hero-eyebrow {
+  font-size: 0.8rem; font-weight: 500;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  opacity: 0.8; margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s var(--ease-out) 0.2s both;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 300; line-height: 1.05;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.8s var(--ease-out) 0.4s both;
+}
+.hero-title em { font-style: italic; font-weight: 400; }
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 300; opacity: 0.85;
+  line-height: 1.7; max-width: 560px; margin: 0 auto 2.5rem;
+  animation: fadeUp 0.8s var(--ease-out) 0.6s both;
+}
+.hero-cta {
+  display: inline-flex; gap: 1rem;
+  animation: fadeUp 0.8s var(--ease-out) 0.8s both;
+  flex-wrap: wrap; justify-content: center;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.9rem 2rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  text-decoration: none;
+  border: none; border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s var(--ease-out);
+}
+.btn-primary {
+  background: var(--coral);
+  color: var(--white);
+}
+.btn-primary:hover {
+  background: var(--sunset);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(232,93,58,0.35);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1.5px solid rgba(255,255,255,0.5);
+}
+.btn-outline:hover {
+  background: rgba(255,255,255,0.12);
+  border-color: var(--white);
+}
+.btn-dark {
+  background: var(--deep-ocean);
+  color: var(--white);
+}
+.btn-dark:hover {
+  background: var(--ocean);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(11,61,91,0.3);
+}
+
+/* Sections */
+.section {
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 4vw, 3rem);
+  max-width: 1200px; margin: 0 auto;
+}
+.section-full {
+  padding: clamp(4rem, 8vw, 7rem) clamp(1.5rem, 4vw, 3rem);
+}
+.section-header {
+  text-align: center;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.section-eyebrow {
+  font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--coral); margin-bottom: 0.75rem;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 400; color: var(--deep-ocean);
+  line-height: 1.15; margin-bottom: 1rem;
+}
+.section-desc {
+  font-size: 1.05rem; font-weight: 300;
+  color: var(--text-mid); max-width: 600px;
+  margin: 0 auto; line-height: 1.7;
+}
+
+/* Quick Links */
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.quick-card {
+  position: relative;
+  padding: 2.5rem 2rem;
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s;
+  text-decoration: none; color: var(--white);
+}
+.quick-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+}
+.quick-card-bg {
+  position: absolute; inset: 0;
+  transition: transform 0.6s var(--ease-out);
+}
+.quick-card:hover .quick-card-bg { transform: scale(1.05); }
+
+.qc-explore .quick-card-bg { background: linear-gradient(135deg, var(--ocean), var(--shallow)); }
+.qc-dining .quick-card-bg { background: linear-gradient(135deg, var(--coral), var(--coral-soft)); }
+.qc-lodging .quick-card-bg { background: linear-gradient(135deg, var(--palm), var(--palm-light)); }
+.qc-transport .quick-card-bg { background: linear-gradient(135deg, var(--deep-ocean), var(--ocean)); }
+.qc-plan .quick-card-bg { background: linear-gradient(135deg, var(--sand-warm), var(--coral-soft)); }
+
+.quick-card-icon {
+  font-size: 2rem; margin-bottom: 1rem;
+  position: relative; z-index: 1;
+}
+.quick-card-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem; font-weight: 500;
+  position: relative; z-index: 1;
+  margin-bottom: 0.5rem;
+}
+.quick-card-desc {
+  font-size: 0.9rem; font-weight: 300;
+  opacity: 0.85; position: relative; z-index: 1;
+  line-height: 1.5;
+}
+.quick-card-arrow {
+  position: absolute; bottom: 1.5rem; right: 1.5rem;
+  font-size: 1.2rem; z-index: 1;
+  opacity: 0; transform: translateX(-8px);
+  transition: all 0.3s var(--ease-out);
+}
+.quick-card:hover .quick-card-arrow { opacity: 1; transform: translateX(0); }
+
+/* Inner Page Hero */
+.page-hero {
+  padding: calc(var(--nav-height) + 3rem) clamp(1.5rem, 4vw, 3rem) 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.page-hero::before {
+  content: ''; position: absolute; inset: 0;
+  z-index: 0;
+}
+.page-hero > * { position: relative; z-index: 1; }
+
+.ph-explore::before { background: linear-gradient(160deg, var(--deep-ocean), var(--ocean), var(--shallow)); }
+.ph-dining::before { background: linear-gradient(160deg, #6B2A1A, var(--coral), var(--coral-soft)); }
+.ph-lodging::before { background: linear-gradient(160deg, #1A3D25, var(--palm), var(--palm-light)); }
+.ph-transport::before { background: linear-gradient(160deg, var(--deep-ocean), #1A4F6B, var(--ocean)); }
+.ph-plan::before { background: linear-gradient(160deg, #6B5A2A, var(--sand-warm), var(--sand)); }
+
+.page-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 300; color: var(--white);
+  margin-bottom: 0.75rem;
+}
+.page-hero-sub {
+  font-size: 1.1rem; font-weight: 300;
+  color: rgba(255,255,255,0.8);
+  max-width: 520px; margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Wave bottom on page heroes */
+.page-hero::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 60px; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 1440 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0,30 C360,60 720,0 1080,30 C1260,45 1350,50 1440,30 L1440,60 L0,60 Z' fill='%23FDFBF7'/%3E%3C/svg%3E") no-repeat bottom;
+  background-size: cover;
+}
+
+/* Attraction Cards */
+.attract-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+.attract-card {
+  border-radius: 16px; overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s;
+}
+.attract-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+}
+.attract-img {
+  height: 200px; position: relative; overflow: hidden;
+}
+.attract-img::after {
+  content: attr(data-label);
+  position: absolute; bottom: 12px; left: 12px;
+  background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
+  color: white; font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 20px;
+}
+.attract-body { padding: 1.5rem; }
+.attract-name {
+  font-family: var(--font-display);
+  font-size: 1.35rem; font-weight: 500;
+  color: var(--deep-ocean); margin-bottom: 0.4rem;
+}
+.attract-desc {
+  font-size: 0.9rem; color: var(--text-mid);
+  line-height: 1.6; font-weight: 300;
+}
+.attract-tag {
+  display: inline-block; margin-top: 0.75rem;
+  font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--coral); background: rgba(232,115,74,0.08);
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* Color-coded image placeholders */
+.img-beach { background: linear-gradient(135deg, var(--lagoon), var(--sand)); }
+.img-volcano { background: linear-gradient(135deg, #4A2020, var(--lava), var(--coral)); }
+.img-forest { background: linear-gradient(135deg, #1A3D25, var(--palm), var(--palm-light)); }
+.img-museum { background: linear-gradient(135deg, var(--sand-warm), var(--sand)); }
+.img-fish { background: linear-gradient(135deg, var(--deep-ocean), var(--ocean)); }
+.img-snorkel { background: linear-gradient(135deg, var(--shallow), var(--lagoon)); }
+.img-zip { background: linear-gradient(135deg, var(--palm), #8BC34A); }
+.img-night { background: linear-gradient(135deg, #1A1A3D, #3D1A5B, var(--coral)); }
+.img-golf { background: linear-gradient(135deg, var(--palm-light), var(--sand)); }
+.img-heli { background: linear-gradient(135deg, var(--ocean), var(--lagoon)); }
+.img-arcade { background: linear-gradient(135deg, #5B1A7A, var(--coral), var(--sand-warm)); }
+.img-art { background: linear-gradient(135deg, var(--sand), var(--coral-soft)); }
+.img-bowl { background: linear-gradient(135deg, var(--deep-ocean), var(--coral)); }
+
+/* Dining */
+.dining-category {
+  margin-bottom: 3rem;
+}
+.dining-category-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem; font-weight: 500;
+  color: var(--deep-ocean);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--sand);
+}
+.dining-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+.dining-card {
+  padding: 1.5rem; border-radius: 12px;
+  background: var(--white);
+  border: 1px solid rgba(0,0,0,0.06);
+  box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.dining-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+}
+.dining-icon { font-size: 1.8rem; margin-bottom: 0.75rem; }
+.dining-name {
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 600;
+  color: var(--deep-ocean); margin-bottom: 0.3rem;
+}
+.dining-info {
+  font-size: 0.85rem; color: var(--text-mid);
+  font-weight: 300; line-height: 1.5;
+}
+.dining-cuisine-tag {
+  display: inline-block; margin-top: 0.6rem;
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 4px;
+}
+.tag-local { background: rgba(45,107,63,0.1); color: var(--palm); }
+.tag-american { background: rgba(232,115,74,0.1); color: var(--coral); }
+.tag-asian { background: rgba(26,107,138,0.1); color: var(--ocean); }
+.tag-grocery { background: rgba(212,185,120,0.15); color: #8A7234; }
+
+/* Lodging */
+.lodge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.lodge-card {
+  border-radius: 16px; overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s;
+}
+.lodge-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+}
+.lodge-img {
+  height: 180px;
+}
+.img-resort { background: linear-gradient(135deg, var(--sand-warm), var(--coral-soft)); }
+.img-hotel { background: linear-gradient(135deg, var(--ocean), var(--shallow)); }
+.img-bb { background: linear-gradient(135deg, var(--palm), var(--palm-light)); }
+.img-hostel { background: linear-gradient(135deg, var(--lagoon), var(--sand)); }
+
+.lodge-body { padding: 1.5rem; }
+.lodge-name {
+  font-family: var(--font-display);
+  font-size: 1.3rem; font-weight: 500;
+  color: var(--deep-ocean); margin-bottom: 0.3rem;
+}
+.lodge-price {
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--coral); margin-bottom: 0.5rem;
+}
+.lodge-desc {
+  font-size: 0.88rem; color: var(--text-mid);
+  font-weight: 300; line-height: 1.6;
+}
+.lodge-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-top: 0.75rem;
+  font-size: 0.7rem; font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--palm); background: rgba(45,107,63,0.08);
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* Transport */
+.transport-section {
+  margin-bottom: 3rem;
+}
+.transport-header {
+  display: flex; align-items: center; gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.transport-icon-lg {
+  width: 56px; height: 56px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem;
+}
+.ti-air { background: linear-gradient(135deg, var(--ocean), var(--shallow)); }
+.ti-cruise { background: linear-gradient(135deg, var(--deep-ocean), var(--ocean)); }
+.ti-ground { background: linear-gradient(135deg, var(--palm), var(--palm-light)); }
+
+.transport-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem; font-weight: 500;
+  color: var(--deep-ocean);
+}
+.transport-sub {
+  font-size: 0.85rem; color: var(--text-mid); font-weight: 300;
+}
+.transport-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.transport-opt {
+  padding: 1.25rem; border-radius: 12px;
+  background: var(--sand-light);
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  transition: background 0.3s;
+}
+.transport-opt:hover { background: var(--sand); }
+.transport-opt-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+.transport-opt-text h4 {
+  font-size: 0.95rem; font-weight: 600;
+  color: var(--deep-ocean); margin-bottom: 0.2rem;
+}
+.transport-opt-text p {
+  font-size: 0.82rem; color: var(--text-mid);
+  font-weight: 300; line-height: 1.5;
+}
+
+/* FAQ */
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.25rem;
+}
+.faq-card {
+  padding: 1.75rem; border-radius: 14px;
+  background: var(--sand-light);
+  border: 1px solid rgba(0,0,0,0.04);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.faq-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+}
+.faq-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+.faq-q {
+  font-family: var(--font-display);
+  font-size: 1.15rem; font-weight: 600;
+  color: var(--deep-ocean); margin-bottom: 0.5rem;
+}
+.faq-a {
+  font-size: 0.9rem; color: var(--text-mid);
+  font-weight: 300; line-height: 1.65;
+}
+
+/* Footer */
+.footer {
+  background: var(--deep-ocean); color: rgba(255,255,255,0.7);
+  padding: 3rem clamp(1.5rem, 4vw, 3rem) 2rem;
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 2rem;
+}
+.footer-brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem; font-weight: 500;
+  color: var(--white); margin-bottom: 0.75rem;
+}
+.footer-brand-desc {
+  font-size: 0.85rem; line-height: 1.6;
+  max-width: 280px;
+}
+.footer-col h4 {
+  font-size: 0.75rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--lagoon); margin-bottom: 1rem;
+}
+.footer-col a {
+  display: block; font-size: 0.88rem;
+  color: rgba(255,255,255,0.6);
+  text-decoration: none; margin-bottom: 0.5rem;
+  transition: color 0.3s;
+}
+.footer-col a:hover { color: var(--white); }
+.footer-bottom {
+  max-width: 1200px; margin: 2rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  font-size: 0.8rem;
+  display: flex; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+
+/* Scroll Reveal */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+}
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-burger { display: flex; }
+
+  .quick-grid { grid-template-columns: 1fr; }
+  .attract-grid { grid-template-columns: 1fr; }
+  .dining-list { grid-template-columns: 1fr; }
+  .lodge-grid { grid-template-columns: 1fr; }
+  .faq-grid { grid-template-columns: 1fr; }
+  .transport-options { grid-template-columns: 1fr; }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer-inner { grid-template-columns: 1fr; }
+}
+
+/* Island Info Banner */
+.info-banner {
+  background: var(--sand-light);
+  padding: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 4vw, 3rem);
+}
+.info-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+}
+.info-visual {
+  border-radius: 20px;
+  height: 360px;
+  background: linear-gradient(135deg, var(--ocean), var(--shallow), var(--lagoon));
+  position: relative; overflow: hidden;
+}
+.info-visual::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 70%, rgba(45,107,63,0.3), transparent 50%),
+    radial-gradient(circle at 80% 30%, rgba(232,115,74,0.2), transparent 40%);
+}
+.info-visual::after {
+  content: 'TANITI'; position: absolute;
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-family: var(--font-display);
+  font-size: 4rem; font-weight: 300;
+  color: rgba(255,255,255,0.15);
+  letter-spacing: 0.3em;
+}
+.info-text h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 400; color: var(--deep-ocean);
+  margin-bottom: 1rem; line-height: 1.2;
+}
+.info-text p {
+  font-size: 1rem; color: var(--text-mid);
+  font-weight: 300; line-height: 1.8;
+  margin-bottom: 1rem;
+}
+.info-stats {
+  display: flex; gap: 2rem; margin-top: 1.5rem;
+}
+.info-stat-num {
+  font-family: var(--font-display);
+  font-size: 2rem; font-weight: 600;
+  color: var(--coral);
+}
+.info-stat-label {
+  font-size: 0.78rem; color: var(--text-light);
+  font-weight: 500; text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 768px) {
+  .info-inner { grid-template-columns: 1fr; }
+  .info-visual { height: 240px; }
+}
+
+/* Grocery */
+.grocery-strip {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: rgba(212,185,120,0.08);
+  border-radius: 12px;
+  border: 1px solid rgba(212,185,120,0.15);
+}
+.grocery-strip h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem; font-weight: 600;
+  color: var(--deep-ocean); margin-bottom: 0.75rem;
+}
+.grocery-items {
+  display: flex; flex-wrap: wrap; gap: 0.75rem;
+}
+.grocery-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem 1rem; border-radius: 8px;
+  background: var(--white);
+  font-size: 0.85rem; color: var(--text-mid);
+  font-weight: 400;
+}
+.grocery-item span { font-size: 1.1rem; }
+
+/* Ensure links in page nav work */
+a { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav" id="nav">
+  <a class="nav-logo" onclick="goTo('home')">Taniti</a>
+  <ul class="nav-links">
+    <li><a onclick="goTo('home')" class="active" data-page="home">Home</a></li>
+    <li><a onclick="goTo('explore')" data-page="explore">Explore</a></li>
+    <li><a onclick="goTo('dining')" data-page="dining">Dining</a></li>
+    <li><a onclick="goTo('lodging')" data-page="lodging">Lodging</a></li>
+    <li><a onclick="goTo('transport')" data-page="transport">Getting Here</a></li>
+    <li><a onclick="goTo('plan')" data-page="plan">Plan Your Trip</a></li>
+  </ul>
+  <button class="nav-burger" id="burger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="goTo('home'); closeMobile()">Home</a>
+  <a onclick="goTo('explore'); closeMobile()">Explore</a>
+  <a onclick="goTo('dining'); closeMobile()">Dining</a>
+  <a onclick="goTo('lodging'); closeMobile()">Lodging</a>
+  <a onclick="goTo('transport'); closeMobile()">Getting Here</a>
+  <a onclick="goTo('plan'); closeMobile()">Plan Your Trip</a>
+</div>
+
+<!-- Home Page -->
+<div class="page active visible" id="page-home">
+  <section class="hero">
+    <div class="hero-bg">
+      <div class="hero-shape"></div>
+      <div class="hero-shape"></div>
+      <div class="hero-shape"></div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">A Pacific Island Paradise</p>
+      <h1 class="hero-title">Discover <em>Taniti</em></h1>
+      <p class="hero-sub">From pristine beaches and lush rainforests to an active volcano, Taniti offers an unforgettable escape where adventure meets tranquility.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" onclick="goTo('explore')">Explore the Island</a>
+        <a class="btn btn-outline" onclick="goTo('plan')">Plan Your Trip</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Links -->
+  <section class="section">
+    <div class="section-header reveal">
+      <p class="section-eyebrow">Start Your Journey</p>
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-desc">Plan your perfect Tanitian getaway with our comprehensive guide to the island's best experiences.</p>
+    </div>
+    <div class="quick-grid">
+      <a class="quick-card qc-explore reveal" onclick="goTo('explore')">
+        <div class="quick-card-bg"></div>
+        <div class="quick-card-icon">🏝️</div>
+        <div class="quick-card-title">Explore &amp; Adventure</div>
+        <div class="quick-card-desc">Beaches, volcano hikes, rainforest zip-lining, and more</div>
+        <div class="quick-card-arrow">→</div>
+      </a>
+      <a class="quick-card qc-dining reveal" onclick="goTo('dining')">
+        <div class="quick-card-bg"></div>
+        <div class="quick-card-icon">🍽️</div>
+        <div class="quick-card-title">Dining</div>
+        <div class="quick-card-desc">Local cuisine, American fare, and Pan-Asian flavors</div>
+        <div class="quick-card-arrow">→</div>
+      </a>
+      <a class="quick-card qc-lodging reveal" onclick="goTo('lodging')">
+        <div class="quick-card-bg"></div>
+        <div class="quick-card-icon">🏨</div>
+        <div class="quick-card-title">Where to Stay</div>
+        <div class="quick-card-desc">From cozy B&amp;Bs to a four-star resort</div>
+        <div class="quick-card-arrow">→</div>
+      </a>
+      <a class="quick-card qc-transport reveal" onclick="goTo('transport')">
+        <div class="quick-card-bg"></div>
+        <div class="quick-card-icon">✈️</div>
+        <div class="quick-card-title">Getting Here</div>
+        <div class="quick-card-desc">Flights, cruise ships, and island transportation</div>
+        <div class="quick-card-arrow">→</div>
+      </a>
+      <a class="quick-card qc-plan reveal" onclick="goTo('plan')">
+        <div class="quick-card-bg"></div>
+        <div class="quick-card-icon">📋</div>
+        <div class="quick-card-title">Plan Your Trip</div>
+        <div class="quick-card-desc">FAQs, travel tips, and essential info</div>
+        <div class="quick-card-arrow">→</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Island Info -->
+  <section class="info-banner">
+    <div class="info-inner">
+      <div class="info-visual reveal"></div>
+      <div class="info-text reveal">
+        <h2>A Tropical Gem in the Pacific</h2>
+        <p>Taniti is a small island paradise with varied terrain — sandy and rocky beaches, a safe harbor, tropical rainforests, and a mountainous interior featuring a small, active volcano.</p>
+        <p>With a warm indigenous population and a growing tourism scene, Taniti blends authentic island culture with modern comforts for an unforgettable visit.</p>
+        <div class="info-stats">
+          <div>
+            <div class="info-stat-num">&lt;500</div>
+            <div class="info-stat-label">Square Miles</div>
+          </div>
+          <div>
+            <div class="info-stat-num">20K</div>
+            <div class="info-stat-label">Population</div>
+          </div>
+          <div>
+            <div class="info-stat-num">10+</div>
+            <div class="info-stat-label">Restaurants</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Explore Page -->
+<div class="page" id="page-explore">
+  <div class="page-hero ph-explore">
+    <h1 class="page-hero-title">Explore Taniti</h1>
+    <p class="page-hero-sub">From sun-kissed beaches to volcanic peaks, discover the adventures that await you on our island.</p>
+  </div>
+
+  <section class="section">
+    <div class="section-header reveal">
+      <p class="section-eyebrow">Things To Do</p>
+      <h2 class="section-title">Island Attractions</h2>
+    </div>
+    <div class="attract-grid">
+      <div class="attract-card reveal">
+        <div class="attract-img img-beach" data-label="Nature"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Sandy &amp; Rocky Beaches</h3>
+          <p class="attract-desc">Enjoy pristine white sandy beaches encircling Yellow Leaf Bay, or explore the rugged rocky coastline. Perfect for swimming, sunbathing, and beachcombing.</p>
+          <span class="attract-tag">Most Popular</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-volcano" data-label="Adventure"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Active Volcano</h3>
+          <p class="attract-desc">Hike to Taniti's active volcano nestled in the mountainous interior. A guided trek offers breathtaking views and a glimpse into the island's geological forces.</p>
+          <span class="attract-tag">Must See</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-forest" data-label="Nature"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Tropical Rainforest</h3>
+          <p class="attract-desc">Explore lush tropical rainforests with guided hikes through rich biodiversity. Discover native flora, wildlife, and hidden waterfalls deep within the canopy.</p>
+          <span class="attract-tag">Eco-Tourism</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-zip" data-label="Adventure"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Rainforest Zip-Lining</h3>
+          <p class="attract-desc">Soar through the treetops on thrilling zip-line courses that wind through the heart of the rainforest. An adrenaline rush with stunning views.</p>
+          <span class="attract-tag">Thrill Seekers</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-snorkel" data-label="Water Sports"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Snorkeling</h3>
+          <p class="attract-desc">Dive into crystal-clear waters to explore vibrant coral reefs and tropical marine life in the sheltered waters around Yellow Leaf Bay.</p>
+          <span class="attract-tag">Water Activity</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-fish" data-label="Water Sports"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Chartered Fishing</h3>
+          <p class="attract-desc">Join experienced local fishermen on chartered tours into the deep Pacific waters. Catch the freshest fish while learning about Tanitian fishing traditions.</p>
+          <span class="attract-tag">Water Activity</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-heli" data-label="Adventure"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Helicopter Rides</h3>
+          <p class="attract-desc">See the entire island from above with scenic helicopter tours. Fly over the volcano, coastline, and rainforest for a truly unforgettable experience.</p>
+          <span class="attract-tag">Premium</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-museum" data-label="Culture"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Local History Museum</h3>
+          <p class="attract-desc">Immerse yourself in Tanitian culture and history. The museum showcases the island's rich indigenous heritage, artifacts, and the story of its people.</p>
+          <span class="attract-tag">Cultural</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-art" data-label="Culture"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Art Galleries</h3>
+          <p class="attract-desc">Browse works by local and visiting artists in several galleries across Taniti City. Find unique pieces inspired by island life and the Pacific.</p>
+          <span class="attract-tag">Cultural</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-night" data-label="Nightlife"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Nightlife &amp; Entertainment</h3>
+          <p class="attract-desc">Visit several pubs including a microbrewery, dance at the island's new dance club, catch a movie, or enjoy bowling with friends and family.</p>
+          <span class="attract-tag">Evening Fun</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-arcade" data-label="Entertainment"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Arcade &amp; Bowling</h3>
+          <p class="attract-desc">Fun for the whole family at the island's arcade and bowling alley. Great for rainy days or evening entertainment after a day of exploration.</p>
+          <span class="attract-tag">Family Friendly</span>
+        </div>
+      </div>
+      <div class="attract-card reveal">
+        <div class="attract-img img-golf" data-label="Sports"></div>
+        <div class="attract-body">
+          <h3 class="attract-name">Golf Course</h3>
+          <p class="attract-desc">A scenic nine-hole golf course is set to open soon, offering stunning ocean views and tropical landscaping. Stay tuned for the grand opening!</p>
+          <span class="attract-tag">Coming Soon</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:3rem" class="reveal">
+      <p style="font-size:0.9rem; color:var(--text-mid); font-weight:300; margin-bottom:0.5rem;">
+        Many activities are located in <strong>Merriton Landing</strong>, a rapidly developing area on the north side of Yellow Leaf Bay.
+      </p>
+      <p style="font-size:0.9rem; color:var(--text-mid); font-weight:300;">
+        Sightseeing options also include <strong>boat and bus tours</strong> of the island, showcasing native architecture and scenic vistas.
+      </p>
+    </div>
+  </section>
+</div>
+
+<!-- Dining Page -->
+<div class="page" id="page-dining">
+  <div class="page-hero ph-dining">
+    <h1 class="page-hero-title">Dining on Taniti</h1>
+    <p class="page-hero-sub">Savor fresh local seafood, American classics, and Pan-Asian cuisine at our island's diverse restaurants.</p>
+  </div>
+
+  <section class="section">
+    <!-- Local Fish & Rice -->
+    <div class="dining-category reveal">
+      <h3 class="dining-category-title">🐟 Local Fish &amp; Rice — Traditional Tanitian Cuisine</h3>
+      <div class="dining-list">
+        <div class="dining-card">
+          <div class="dining-icon">🎣</div>
+          <div class="dining-name">The Catch House</div>
+          <div class="dining-info">Fresh-from-the-harbor seafood served with local rice and tropical fruits. A true taste of Taniti.</div>
+          <span class="dining-cuisine-tag tag-local">Local Cuisine</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🌊</div>
+          <div class="dining-name">Yellow Leaf Kitchen</div>
+          <div class="dining-info">Bayfront dining with panoramic views. Specializes in grilled fish and traditional island preparations.</div>
+          <span class="dining-cuisine-tag tag-local">Local Cuisine</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🥥</div>
+          <div class="dining-name">Island Plate</div>
+          <div class="dining-info">Family-style meals featuring the day's freshest catch, coconut rice, and island-grown vegetables.</div>
+          <span class="dining-cuisine-tag tag-local">Local Cuisine</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🐠</div>
+          <div class="dining-name">Reef &amp; Rice</div>
+          <div class="dining-info">Casual spot near the harbor known for generous portions and authentic Tanitian family recipes.</div>
+          <span class="dining-cuisine-tag tag-local">Local Cuisine</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🌺</div>
+          <div class="dining-name">Coral Table</div>
+          <div class="dining-info">Upscale local dining with a modern twist on traditional dishes. Reservations recommended for dinner.</div>
+          <span class="dining-cuisine-tag tag-local">Local Cuisine</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- American Style -->
+    <div class="dining-category reveal">
+      <h3 class="dining-category-title">🍔 American-Style Dining</h3>
+      <div class="dining-list">
+        <div class="dining-card">
+          <div class="dining-icon">🍔</div>
+          <div class="dining-name">Bay Burger &amp; Grill</div>
+          <div class="dining-info">Juicy burgers, crispy fries, and classic American comfort food. Great for families and casual dining.</div>
+          <span class="dining-cuisine-tag tag-american">American</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🥩</div>
+          <div class="dining-name">Merriton Steakhouse</div>
+          <div class="dining-info">Premium steaks and hearty American fare in Merriton Landing. Open for lunch and dinner daily.</div>
+          <span class="dining-cuisine-tag tag-american">American</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🥞</div>
+          <div class="dining-name">Sunrise Diner</div>
+          <div class="dining-info">All-day breakfast, sandwiches, and homestyle meals. A comfortable spot that feels just like home.</div>
+          <span class="dining-cuisine-tag tag-american">American</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pan-Asian -->
+    <div class="dining-category reveal">
+      <h3 class="dining-category-title">🥢 Pan-Asian Cuisine</h3>
+      <div class="dining-list">
+        <div class="dining-card">
+          <div class="dining-icon">🍜</div>
+          <div class="dining-name">Pacific Rim Kitchen</div>
+          <div class="dining-info">A fusion of Japanese, Thai, and Chinese flavors with fresh Pacific seafood. Beautiful presentation and bold tastes.</div>
+          <span class="dining-cuisine-tag tag-asian">Pan-Asian</span>
+        </div>
+        <div class="dining-card">
+          <div class="dining-icon">🍱</div>
+          <div class="dining-name">Jade Lantern</div>
+          <div class="dining-info">Authentic Pan-Asian menu featuring sushi, noodle bowls, and wok-fired specialties. Vegetarian options available.</div>
+          <span class="dining-cuisine-tag tag-asian">Pan-Asian</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grocery -->
+    <div class="grocery-strip reveal">
+      <h3>🛒 Grocery &amp; Convenience Stores</h3>
+      <div class="grocery-items">
+        <div class="grocery-item"><span>🏪</span> 2 Supermarkets</div>
+        <div class="grocery-item"><span>🛍️</span> 2 Smaller Grocery Stores</div>
+        <div class="grocery-item"><span>🕐</span> 1 Convenience Store (Open 24hrs)</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Lodging Page -->
+<div class="page" id="page-lodging">
+  <div class="page-hero ph-lodging">
+    <h1 class="page-hero-title">Where to Stay</h1>
+    <p class="page-hero-sub">From budget-friendly hostels to a luxurious four-star resort, find the perfect accommodation for your island getaway.</p>
+  </div>
+
+  <section class="section">
+    <div class="section-header reveal">
+      <p class="section-eyebrow">Accommodations</p>
+      <h2 class="section-title">Lodging Options</h2>
+      <p class="section-desc">All lodging on Taniti is strictly regulated and regularly inspected by the government, ensuring quality and safety for every guest.</p>
+    </div>
+    <div class="lodge-grid">
+      <div class="lodge-card reveal">
+        <div class="lodge-img img-resort"></div>
+        <div class="lodge-body">
+          <h3 class="lodge-name">Taniti Grand Resort</h3>
+          <div class="lodge-price">★★★★ Four-Star Resort</div>
+          <p class="lodge-desc">The island's premier luxury resort featuring oceanfront suites, a full-service spa, infinity pool, and on-site dining with panoramic bay views.</p>
+          <div class="lodge-badge">✓ Government Inspected</div>
+        </div>
+      </div>
+      <div class="lodge-card reveal">
+        <div class="lodge-img img-hotel"></div>
+        <div class="lodge-body">
+          <h3 class="lodge-name">Family-Owned Hotels</h3>
+          <div class="lodge-price">$$ — Mid-Range</div>
+          <p class="lodge-desc">Many small, family-run hotels throughout Taniti City offer comfortable rooms, warm hospitality, and an authentic island experience.</p>
+          <div class="lodge-badge">✓ Government Inspected</div>
+        </div>
+      </div>
+      <div class="lodge-card reveal">
+        <div class="lodge-img img-bb"></div>
+        <div class="lodge-body">
+          <h3 class="lodge-name">Bed &amp; Breakfasts</h3>
+          <div class="lodge-price">$$ — Mid-Range</div>
+          <p class="lodge-desc">A growing number of charming B&amp;Bs provide cozy, personalized stays with home-cooked breakfasts and local insider tips from your hosts.</p>
+          <div class="lodge-badge">✓ Government Inspected</div>
+        </div>
+      </div>
+      <div class="lodge-card reveal">
+        <div class="lodge-img img-hostel"></div>
+        <div class="lodge-body">
+          <h3 class="lodge-name">Island Hostel</h3>
+          <div class="lodge-price">$ — Budget-Friendly</div>
+          <p class="lodge-desc">An affordable option for budget travelers and backpackers. Shared and private rooms available with communal spaces to meet fellow travelers.</p>
+          <div class="lodge-badge">✓ Government Inspected</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Transportation Page -->
+<div class="page" id="page-transport">
+  <div class="page-hero ph-transport">
+    <h1 class="page-hero-title">Getting Here &amp; Around</h1>
+    <p class="page-hero-sub">Whether you arrive by air or sea, getting to and around Taniti is easy and convenient.</p>
+  </div>
+
+  <section class="section">
+    <!-- Getting to Taniti -->
+    <div class="transport-section reveal">
+      <div class="transport-header">
+        <div class="transport-icon-lg ti-air">✈️</div>
+        <div>
+          <h3 class="transport-title">By Air</h3>
+          <p class="transport-sub">Most visitors arrive by air</p>
+        </div>
+      </div>
+      <div class="transport-options">
+        <div class="transport-opt">
+          <div class="transport-opt-icon">🛬</div>
+          <div class="transport-opt-text">
+            <h4>Taniti Airport</h4>
+            <p>Currently accommodates small jets and propeller planes. Airport expansion underway to serve larger jets in the near future.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="transport-section reveal">
+      <div class="transport-header">
+        <div class="transport-icon-lg ti-cruise">🚢</div>
+        <div>
+          <h3 class="transport-title">By Sea</h3>
+          <p class="transport-sub">Cruise ship service available</p>
+        </div>
+      </div>
+      <div class="transport-options">
+        <div class="transport-opt">
+          <div class="transport-opt-icon">⚓</div>
+          <div class="transport-opt-text">
+            <h4>Cruise Ship</h4>
+            <p>A small cruise ship docks in Yellow Leaf Bay for one night per week. Perfect for a preview of the island or a short visit.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="transport-section reveal">
+      <div class="transport-header">
+        <div class="transport-icon-lg ti-ground">🚌</div>
+        <div>
+          <h3 class="transport-title">Getting Around the Island</h3>
+          <p class="transport-sub">Multiple options for island transportation</p>
+        </div>
+      </div>
+      <div class="transport-options">
+        <div class="transport-opt">
+          <div class="transport-opt-icon">🚌</div>
+          <div class="transport-opt-text">
+            <h4>Public Buses</h4>
+            <p>Serve Taniti City from 5:00 AM to 11:00 PM daily. Private buses cover the rest of the island.</p>
+          </div>
+        </div>
+        <div class="transport-opt">
+          <div class="transport-opt-icon">🚕</div>
+          <div class="transport-opt-text">
+            <h4>Taxis</h4>
+            <p>Readily available throughout Taniti City for quick, convenient rides to any destination.</p>
+          </div>
+        </div>
+        <div class="transport-opt">
+          <div class="transport-opt-icon">🚗</div>
+          <div class="transport-opt-text">
+            <h4>Rental Cars</h4>
+            <p>Available from a local rental agency near the airport. Ideal for exploring the island at your own pace.</p>
+          </div>
+        </div>
+        <div class="transport-opt">
+          <div class="transport-opt-icon">🚲</div>
+          <div class="transport-opt-text">
+            <h4>Bicycle Rentals</h4>
+            <p>Bikes and helmets available from several vendors. Helmets are required by law. Great for Taniti City's flat terrain.</p>
+          </div>
+        </div>
+        <div class="transport-opt">
+          <div class="transport-opt-icon">🚶</div>
+          <div class="transport-opt-text">
+            <h4>Walking</h4>
+            <p>Taniti City is flat and very walkable. Merriton Landing is also easy to explore on foot.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Plan Your Trip Page -->
+<div class="page" id="page-plan">
+  <div class="page-hero ph-plan">
+    <h1 class="page-hero-title">Plan Your Trip</h1>
+    <p class="page-hero-sub">Essential information and travel tips to help you make the most of your Tanitian adventure.</p>
+  </div>
+
+  <section class="section">
+    <div class="section-header reveal">
+      <p class="section-eyebrow">Good To Know</p>
+      <h2 class="section-title">Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-grid">
+      <div class="faq-card reveal">
+        <div class="faq-icon">🔌</div>
+        <div class="faq-q">What type of power outlets are used?</div>
+        <div class="faq-a">Power outlets on Taniti are 120 volts — the same as in the United States. If you're traveling from the US, no adapter is needed. Visitors from other countries should bring an appropriate adapter.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">💵</div>
+        <div class="faq-q">What currency is accepted?</div>
+        <div class="faq-a">Taniti uses the U.S. dollar as its primary currency. Many businesses also accept euros and Japanese yen. Several banks facilitate currency exchange, and major credit cards are widely accepted.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">🍺</div>
+        <div class="faq-q">What are the alcohol regulations?</div>
+        <div class="faq-a">The legal drinking age on Taniti is 18. Alcohol may not be served or sold between midnight and 9:00 AM. Several pubs and a microbrewery are popular evening destinations.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">🗣️</div>
+        <div class="faq-q">Is English widely spoken?</div>
+        <div class="faq-a">Many younger Tanitians speak fluent English. However, very little English is spoken in rural areas, especially among older residents. The hospital has many multilingual employees who can assist visitors.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">🏥</div>
+        <div class="faq-q">What healthcare is available?</div>
+        <div class="faq-a">Taniti has one hospital and several clinics. The hospital employs many multilingual staff members to help international visitors. Basic medical supplies and prescriptions are available.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">🎉</div>
+        <div class="faq-q">Are there holiday closures?</div>
+        <div class="faq-a">Taniti celebrates many national holidays throughout the year. Tourist attractions and restaurants may be closed on these days. We recommend checking the holiday calendar and planning accordingly.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">🔒</div>
+        <div class="faq-q">Is Taniti safe for tourists?</div>
+        <div class="faq-a">Violent crime is very rare on Taniti. However, as tourism has increased, there have been more reports of pickpocketing and petty crimes. Keep valuables secure and stay aware of your surroundings.</div>
+      </div>
+      <div class="faq-card reveal">
+        <div class="faq-icon">📅</div>
+        <div class="faq-q">How long should I plan to stay?</div>
+        <div class="faq-a">Most visitors stay between 3–7 days, which allows time to enjoy the beaches, explore the rainforest, visit the volcano, and experience local dining and culture. Longer stays allow for deeper exploration.</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Footer -->
+<footer class="footer" id="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Taniti</div>
+      <p class="footer-brand-desc">A small tropical paradise in the Pacific, offering pristine beaches, lush rainforests, and warm island hospitality.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a onclick="goTo('explore')">Attractions</a>
+      <a onclick="goTo('dining')">Dining</a>
+      <a onclick="goTo('lodging')">Lodging</a>
+    </div>
+    <div class="footer-col">
+      <h4>Travel</h4>
+      <a onclick="goTo('transport')">Getting Here</a>
+      <a onclick="goTo('plan')">Plan Your Trip</a>
+      <a onclick="goTo('plan')">FAQs</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a>info@visittaniti.com</a>
+      <a>+1 (555) 824-6484</a>
+      <a>Tourism Board</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Taniti Island Tourism Board. All rights reserved.</span>
+    <span>Privacy Policy &middot; Terms of Service</span>
+  </div>
+</footer>
+
+<script>
+// page navigation
+function goTo(page) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('visible');
+    setTimeout(() => p.classList.remove('active'), 300);
+  });
+
+  // Show target page
+  setTimeout(() => {
+    const target = document.getElementById('page-' + page);
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    requestAnimationFrame(() => {
+      target.classList.add('visible');
+    });
+
+    // Update nav active state
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === page);
+    });
+
+    // Update nav style
+    updateNav();
+
+    // Re-trigger scroll reveals
+    setTimeout(initReveal, 100);
+  }, 320);
+}
+
+// mobile menu
+function toggleMobile() {
+  document.getElementById('burger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('burger').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+// scroll nav
+function updateNav() {
+  const nav = document.getElementById('nav');
+  const activePage = document.querySelector('.page.active');
+  const isHome = activePage && activePage.id === 'page-home';
+
+  if (window.scrollY > 60 || !isHome) {
+    nav.classList.add('scrolled');
+  } else {
+    nav.classList.remove('scrolled');
+  }
+}
+window.addEventListener('scroll', updateNav, { passive: true });
+
+// scroll reveal
+function initReveal() {
+  const reveals = document.querySelectorAll('.reveal:not(.in-view)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('in-view'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  reveals.forEach(el => observer.observe(el));
+}
+
+// init
+document.addEventListener('DOMContentLoaded', () => {
+  updateNav();
+  initReveal();
+});
+</script>
+
+</body>
+</html>
